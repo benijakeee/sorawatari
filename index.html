@@ -274,8 +274,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
     <button class="closeX" data-close="placeModal" aria-label="閉じる">✕</button>
     <h2>行き先</h2>
     <div class="sub">竜に乗って、日本の空へ</div>
-    <input id="placeSearch" type="search" placeholder="市区町村・住所・郵便番号で検索" autocomplete="off" enterkeyhint="search">
-    <div id="placeSearchHint">例：藤沢市、渋谷区、横浜市青葉区、那覇市首里、〒251-0035。候補を選ぶとその地点へ移動します。</div>
+    <input id="placeSearch" type="search" placeholder="市区町村・番地・郵便番号で検索" autocomplete="off" enterkeyhint="search">
+    <div id="placeSearchHint">例：藤沢市、渋谷区、杉並区高円寺南1-2-3、横浜市青葉区美しが丘1-2-3、〒251-0035。番地・号まで指定でき、候補を選ぶとその地点へ移動します。</div>
     <div class="placeTabs">
       <button id="tabRec" class="on">おすすめ名所</button>
       <button id="tabPref">47都道府県</button>
@@ -340,9 +340,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
       地表の写真：国土地理院 全国最新写真（シームレス、近距離は高解像度タイル z17〜z18）<br>
       建物・道路・鉄道・水部：国土地理院 最適化ベクトルタイル<br>
       出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>／<a href="https://github.com/gsi-cyberjapan/optimal_bvmap" target="_blank" rel="noopener">最適化ベクトルタイル</a></p>
-      <p>建物の外形は実データですが、高さはベクトルタイルに含まれていないため、建物の種別（高層／堅ろう／一般など）と外形面積から推定しています。国土交通省PLATEAUの実測高さではありません。屋根の色は空中写真から拾い、外壁はそれに馴染む色にしています。地形の凹凸は見やすさのため約1.2倍に強調しています。</p>
+      <p>建物の高さは、国土交通省PLATEAU（3D都市モデル）の<a href="https://docs.plateauview.mlit.go.jp/intro/" target="_blank" rel="noopener">PLATEAU配信サービス</a>から取得できる範囲で、建築物モデルの実測高さ（measuredHeight）を使っています。実測高さが無い建物は地上階数から、階数も無い建物はLOD1モデルの高さから決めています。PLATEAUの整備範囲外の地域や、対応する建物が見つからない場合は、地理院ベクトルタイルの建物の種別（高層／堅ろう／一般など）と外形面積からの推定に切り替わります。高さデータは周囲から順に読み込むため、遠くの建物は近づいてから実測高さに変わることがあります。PLATEAU配信サービスは試験運用のため、取得できない場合は推定表示のままになります。屋根の色は空中写真から拾い、外壁はそれに馴染む色にしています。地形の凹凸は見やすさのため約1.2倍に強調しています。</p>
       <p>タイルを取得できない環境では、生成地形に切り替わります。その場合の景色は各地の雰囲気を模したものになります。</p>
-      <p>地名・都道府県・緯度経度は、各名所・県庁所在地のおおよその位置です。行き先の住所検索（市区町村・町名）は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院の住所検索API</a>、郵便番号検索と飛行中の現在地表示（市区町村・町名の逆ジオコーディング）は<a href="https://geoapi.heartrails.com/" target="_blank" rel="noopener">HeartRails Geo API</a>を使っています。現在地を取得できないときは、内蔵の名所・県庁所在地リストから最も近い地名を表示します。</p>
+      <p>地名・都道府県・緯度経度は、各名所・県庁所在地のおおよその位置です。行き先の住所検索（市区町村・町名・丁目・番地・号まで）は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院の住所検索API</a>、郵便番号検索と飛行中の現在地表示（市区町村・町名の逆ジオコーディング）は<a href="https://geoapi.heartrails.com/" target="_blank" rel="noopener">HeartRails Geo API</a>を使っています。番地・号の位置は住所検索APIが返す代表点です。現在地を取得できないときは、内蔵の名所・県庁所在地リストから最も近い地名を表示します。</p>
       <p>3D描画：Three.js（MIT License）</p>
     </div>
   </div>
@@ -511,7 +511,7 @@ var sky=new THREE.Mesh(new THREE.SphereGeometry(11000,32,16),new THREE.ShaderMat
 scene.add(sky);
 
 /* lights */
-var hemi=new THREE.HemisphereLight(0xbfd9ee,0x5d6b52,0.75);scene.add(hemi);
+var hemi=new THREE.HemisphereLight(0xbfd9ee,0x6b6f63,0.75);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff2d8,1.55);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-430;sun.shadow.camera.right=430;sun.shadow.camera.top=430;sun.shadow.camera.bottom=-430;
@@ -719,8 +719,8 @@ var MAT={
   house:new THREE.MeshStandardMaterial({color:0xe6dcc8,roughness:.9}),
   houseRoof:new THREE.MeshStandardMaterial({color:0x5d4a3a,roughness:.95,flatShading:true}),
   trunk:new THREE.MeshStandardMaterial({color:0x5a4230,roughness:1}),
-  leaf:new THREE.MeshStandardMaterial({color:0x3f7040,roughness:1,flatShading:true}),
-  leaf2:new THREE.MeshStandardMaterial({color:0x5d8a45,roughness:1,flatShading:true}),
+  leaf:new THREE.MeshStandardMaterial({color:0x4a6f47,roughness:1,flatShading:true}),
+  leaf2:new THREE.MeshStandardMaterial({color:0x648550,roughness:1,flatShading:true}),
   lamp:new THREE.MeshStandardMaterial({color:0xfff3cf,emissive:0xffc06a,emissiveIntensity:.15,roughness:.4}),
   pole:new THREE.MeshStandardMaterial({color:0x555c63,roughness:.7,metalness:.4}),
   white:new THREE.MeshStandardMaterial({color:0xf5efe2,roughness:.8}),
@@ -739,8 +739,28 @@ MAT.buildingVC=new THREE.MeshStandardMaterial({map:facade.map,emissiveMap:facade
   bumpMap:facade.bump,bumpScale:.5,
   emissive:0xffc06a,emissiveIntensity:0,roughness:.82,vertexColors:true});
 MAT.roofVC=new THREE.MeshStandardMaterial({map:roofTexture(),roughness:.96,vertexColors:true,side:THREE.DoubleSide});
-MAT.roadVC=new THREE.MeshStandardMaterial({roughness:.96,vertexColors:true,
-  polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+function roadMarkTexture(){
+  /* near-white base: the asphalt tone comes from the vertex colour,
+     this only adds edge lines, a dashed centre line and grain */
+  var c=document.createElement("canvas");c.width=64;c.height=128;var g=c.getContext("2d");
+  var r=mulberry(5150);
+  g.fillStyle="#e4e4e2";g.fillRect(0,0,64,128);
+  for(var i=0;i<2600;i++){
+    var v=196+r()*52|0;
+    g.fillStyle="rgba("+v+","+v+","+(v-4)+","+(0.16+r()*0.24)+")";
+    g.fillRect(r()*64,r()*128,1.6,1.6);
+  }
+  g.fillStyle="#f7f5ec";g.fillRect(2,0,3,128);g.fillRect(59,0,3,128);
+  g.fillRect(30,10,4,44);
+  var t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
+  t.encoding=THREE.sRGBEncoding;if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+MAT.roadVC=new THREE.MeshStandardMaterial({map:roadMarkTexture(),roughness:.96,vertexColors:true,
+  polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+MAT.railVC=new THREE.MeshStandardMaterial({roughness:.96,vertexColors:true,
+  polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
 MAT.waterPoly=new THREE.MeshPhongMaterial({color:0x3d7ca6,shininess:260,specular:0xd8ecfa,
   vertexColors:true,side:THREE.DoubleSide,
   polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
@@ -832,8 +852,8 @@ function buildTerrain(){
   var geo=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);
   geo.rotateX(-Math.PI/2);
   var pos=geo.attributes.position,colors=[];
-  var cSand=new THREE.Color(0xe3d3a4),cGrass=new THREE.Color(0x6d9a52),cField=new THREE.Color(0x9db45e),
-      cForest=new THREE.Color(0x3d6b3e),cUrban=new THREE.Color(0x9a958a),cRock=new THREE.Color(0x7d7a72),
+  var cSand=new THREE.Color(0xe3d3a4),cGrass=new THREE.Color(0x7d8a6d),cField=new THREE.Color(0x96977c),
+      cForest=new THREE.Color(0x4a6b4c),cUrban=new THREE.Color(0x9a958a),cRock=new THREE.Color(0x7d7a72),
       cSnow=new THREE.Color(0xf4f7fa),cSeaFloor=new THREE.Color(0x8a9a7d),tmp=new THREE.Color();
   for(var i=0;i<pos.count;i++){
     var x=pos.getX(i),z=pos.getZ(i),h=terrainHeight(x,z);
@@ -845,7 +865,7 @@ function buildTerrain(){
     else{
       var n=noise2(x*1.7+900,z*1.7);
       tmp.copy(n>0.18?cField:cGrass);
-      tmp.lerp(cForest,smooth(45,170,h));
+      tmp.lerp(cForest,smooth(90,240,h));
       tmp.lerp(cRock,smooth(240,430,h));
       if(TH.snow)tmp.lerp(cSnow,smooth(150,330,h));
       else tmp.lerp(cSnow,smooth(430,560,h));
@@ -989,8 +1009,9 @@ function buildCity(){
     if(Math.abs(tz-TH.roadZ)<30||Math.abs(tx-TH.avenueX)<28)continue;
     var dc2=Math.hypot(tx-TH.cityX,tz-TH.cityZ);
     if(dc2<700&&r()<0.86)continue;
+    if(r()<TH.urban*0.72)continue; /* city themes stay paved, not wooded */
     trees.push({x:tx,z:tz,y:th,s:0.75+r()*1.15,pine:r()<0.45});
-    if(trees.length>=850)break;
+    if(trees.length>=520)break;
   }
   if(TH.island)for(var it=0;it<150;it++){
     var ia=r()*Math.PI*2,ir=Math.sqrt(r())*330;
@@ -1541,8 +1562,10 @@ function setTerrainTint(){
 }
 /* Aerial-photo grade, applied in the fragment shader so every photo
    texture (base terrain and the z17/z18 detail patches) is treated
-   alike: unsharp masking, contrast, saturation and a warm shift to
-   counter the blue-green cast of the source photography. */
+   alike: unsharp masking and a gentle contrast/warm shift. The
+   grade deliberately stays close to the source photography: a
+   stronger saturation pass turned grey residential districts
+   (roofs and paved roads) into green countryside. */
 function gradePhotoMaterial(mat,sharp){
   var grade={texel:new THREE.Vector2(1/512,1/512),sharp:{value:sharp}};
   mat.userData.grade=grade;
@@ -1560,17 +1583,21 @@ function gradePhotoMaterial(mat,sharp){
         "   + texture2D( map, vMapUv - vec2( 0.0, uTexel.y ) ) ) * 0.25;",
         " vec3 pc = sampledDiffuseColor.rgb",
         "   + ( sampledDiffuseColor.rgb - blurC.rgb ) * uSharp;",
-        " pc = ( pc - 0.185 ) * 1.17 + 0.185;",
+        " pc = ( pc - 0.185 ) * 1.09 + 0.185;",
         " float luma = dot( pc, vec3( 0.2126, 0.7152, 0.0722 ) );",
-        " pc = mix( vec3( luma ), pc, 1.34 );",
-        " pc *= vec3( 1.055, 1.005, 0.925 );",
-        " pc = pow( max( pc, vec3( 0.0 ) ), vec3( 0.965 ) );",
+        " pc = mix( vec3( luma ), pc, 1.03 );",
+        /* vegetation green is pulled back toward grey so a dense
+           residential area reads as roofs and asphalt, not fields */
+        " float greenExcess = clamp( ( pc.g - max( pc.r, pc.b ) ) * 2.2, 0.0, 1.0 );",
+        " pc = mix( pc, vec3( luma ) * vec3( 0.98, 1.02, 0.96 ), greenExcess * 0.38 );",
+        " pc *= vec3( 1.03, 1.0, 0.97 );",
+        " pc = pow( max( pc, vec3( 0.0 ) ), vec3( 0.985 ) );",
         " sampledDiffuseColor.rgb = clamp( pc, 0.0, 1.0 );",
         " diffuseColor *= sampledDiffuseColor;",
         "#endif"
       ].join("\n"));
   };
-  mat.customProgramCacheKey=function(){return "photoGrade1";};
+  mat.customProgramCacheKey=function(){return "photoGrade2";};
   return mat;
 }
 function setPhotoTexel(mat,size){
@@ -1595,8 +1622,8 @@ function tileBoundsWorld(z,x,y){
 function buildTerrainTile(rec,heights){
   rec.demH=heights;
   var SEG=80,pos=[],col=[],uv=[],idx=[],gridH=[];
-  var cSand=new THREE.Color(0xe3d3a4),cGrass=new THREE.Color(0x6d9a52),
-      cField=new THREE.Color(0x9db45e),cForest=new THREE.Color(0x3d6b3e),
+  var cSand=new THREE.Color(0xe3d3a4),cGrass=new THREE.Color(0x7d8a6d),
+      cField=new THREE.Color(0x96977c),cForest=new THREE.Color(0x4a6b4c),
       cRock=new THREE.Color(0x7d7a72),cSnow=new THREE.Color(0xf4f7fa),
       cSea=new THREE.Color(0x4a6d7d),tmp=new THREE.Color();
   var ix,iy;
@@ -1636,7 +1663,7 @@ function buildTerrainTile(rec,heights){
       else if(h<1.6)tmp.copy(cSand);
       else{
         tmp.copy(hash01(ix*3+rec.x,iy*3+rec.y)>0.55?cField:cGrass);
-        tmp.lerp(cForest,smooth(50,220,h));
+        tmp.lerp(cForest,smooth(130,340,h));
         tmp.lerp(cRock,Math.max(smooth(0.55,1.15,slope),smooth(900,1700,h)));
         var snowLine=TH.snow?650:2350;
         tmp.lerp(cSnow,smooth(snowLine,snowLine+420,h));
@@ -1679,18 +1706,19 @@ function buildTerrainTile(rec,heights){
   rec.group.add(mesh);
   loadPhoto(rec);
 }
-/* Photo draping at the sharpest zoom the distance justifies:
-   near tiles composite z16 (16 images, ~2m/px), mid z15 (4 images),
-   far z14. Tiles upgrade as the dragon approaches. The z17/z18
-   detail patches (below) sit on top of this near the dragon.
+/* Photo draping for the base terrain: z15 composites (4 images)
+   near, z14 far. The sharp z17/z18 detail patches (below) sit on
+   top of this around the dragon and get loading priority, so the
+   ground actually being looked at is real photography, not the
+   fallback vertex colours.
    Sub-tiles over open sea return 404, so a composite is accepted
    with holes (pre-filled sea colour, hidden under the water plane)
    as long as a reasonable share arrived. */
 function desiredPhotoLevel(rec){
   var focus=streamFocus();
   var d=Math.hypot(rec.center[0]-focus.x,rec.center[1]-focus.z);
-  var level=d<2500?16:(d<4600?15:14);
-  return Math.min(level,rec.photoCap||16);
+  var level=d<4600?15:14;
+  return Math.min(level,rec.photoCap||15);
 }
 function loadPhoto(rec){
   if(rec.dead||rec.photoLoading)return;
@@ -1787,7 +1815,7 @@ function buildPatchMesh(patch){
       if(ix<SEG)mx=Math.max(mx,Math.abs(h-gridH[i+1]));
       if(iy>0)mx=Math.max(mx,Math.abs(h-gridH[i-SEG-1]));
       if(iy<SEG)mx=Math.max(mx,Math.abs(h-gridH[i+SEG+1]));
-      pos[i*3+1]=h+0.55+Math.min(1.9,mx*0.14);
+      pos[i*3+1]=h+0.30+Math.min(1.1,mx*0.09);
     }
   }
   for(iy=0;iy<SEG;iy++)for(ix=0;ix<SEG;ix++){
@@ -1870,7 +1898,7 @@ function updatePatches(focus){
   if(S.dataMode==="proc")return;
   var altAbove=Math.max(0,S.pos.y-groundHeight(focus.x,focus.z));
   var scale=clamp(0.72+altAbove/700,0.72,1.45);
-  var innerR=790*scale,outerR=1380*scale,unloadR=outerR+560;
+  var innerR=950*scale,outerR=1550*scale,unloadR=outerR+560;
   var ll=worldToLonLat(focus.x,focus.z);
   var f=lonLatTileFrac(ll[0],ll[1],16);
   var tileSize=40075016*Math.cos(ll[1]*Math.PI/180)/65536;
@@ -1900,7 +1928,7 @@ function updatePatches(focus){
     return (a.dist-(a.desired===18?280:0))-(b.dist-(b.desired===18?280:0));
   });
   for(var i=0;i<wanted.length;i++){
-    if(REAL.patchInflight>=2)break;
+    if(REAL.patchInflight>=3)break;
     var p=wanted[i];
     if(p.dead||p.loading)continue;
     /* wait for the DEM tile underneath so the drape has heights;
@@ -1914,12 +1942,12 @@ function updatePatches(focus){
 }
 
 /* ---------- roads / water / rail tile (z15) ---------- */
-var ROAD_WIDTH={"3m未満":2.6,"3m-5.5m未満":4.3,"5.5m-13m未満":8.6,"13m-19.5m未満":15.5,"19.5m以上":23};
+var ROAD_WIDTH={"3m未満":3.6,"3m-5.5m未満":5.4,"5.5m-13m未満":9.6,"13m-19.5m未満":16.5,"19.5m以上":24};
 var ROAD_COLOR={
-  "高速自動車国道等":new THREE.Color(0x565e66),"国道":new THREE.Color(0x484d54),
-  "都道府県道":new THREE.Color(0x40454c),"市区町村道等":new THREE.Color(0x383c42)
+  "高速自動車国道等":new THREE.Color(0x6a7178),"国道":new THREE.Color(0x5c6269),
+  "都道府県道":new THREE.Color(0x545a61),"市区町村道等":new THREE.Color(0x4d535a)
 };
-var ROAD_COLOR_DEF=new THREE.Color(0x35393f);
+var ROAD_COLOR_DEF=new THREE.Color(0x494f56);
 var RAIL_COLOR=new THREE.Color(0x2c2822);
 function lineYs(pts,lv,lift){
   var ys=pts.map(function(p){
@@ -1947,15 +1975,15 @@ function lineYs(pts,lv,lift){
   return ys;
 }
 function buildVector15(rec,layers){
-  var roadArr=newArrays(false),waterArr=newArrays(false);
+  var roadArr=newArrays(true),railArr=newArrays(false),waterArr=newArrays(false);
   rec.roads=[];rec.roadPts=[];rec.waters=[];rec.bldPts=[];
   var stored=0;
-  function addLine(feat,extent,width,color,lv,lift,store){
+  function addLine(feat,extent,width,color,lv,lift,store,arrays){
     featWorldLines(feat,rec,extent).forEach(function(pts){
       if(pts.length<2)return;
       var ys=lineYs(pts,lv,lift);
       var triples=pts.map(function(p,i){return [p[0],p[1],ys[i]];});
-      addRibbon(roadArr,triples,width,color);
+      addRibbon(arrays||roadArr,triples,width,color);
       if(store&&stored<4200){
         rec.roads.push({pts:pts,major:width>=8});
         stored+=pts.length;
@@ -1974,14 +2002,14 @@ function buildVector15(rec,layers){
       if(lv<0)return; /* tunnel */
       var width=ROAD_WIDTH[f.props.vt_rnkwidth]||4.5;
       var color=ROAD_COLOR[f.props.vt_rdctg]||ROAD_COLOR_DEF;
-      addLine(f,layers.RdCL.extent,width,color,lv,0.42,true);
+      addLine(f,layers.RdCL.extent,width,color,lv,0.95,true);
     });
   }
   if(layers.RailCL){
     layers.RailCL.features.forEach(function(f){
       if(f.props.vt_railstate==="地下")return;
       var lv=Math.max(0,f.props.vt_lvorder||0);
-      addLine(f,layers.RailCL.extent,4.6,RAIL_COLOR,lv,0.55,false);
+      addLine(f,layers.RailCL.extent,4.6,RAIL_COLOR,lv,1.0,false,railArr);
     });
   }
   if(layers.WL){
@@ -2019,6 +2047,10 @@ function buildVector15(rec,layers){
   if(roadArr.pos.length){
     var rm=new THREE.Mesh(finishGeometry(roadArr),MAT.roadVC);
     rm.receiveShadow=true;rec.group.add(rm);
+  }
+  if(railArr.pos.length){
+    var rlm=new THREE.Mesh(finishGeometry(railArr),MAT.railVC);
+    rlm.receiveShadow=true;rec.group.add(rlm);
   }
   if(waterArr.pos.length){
     var wm=new THREE.Mesh(finishGeometry(waterArr),MAT.waterPoly);
@@ -2084,6 +2116,7 @@ function sampleRoofColor(it){
     if(!p)continue;
     var lum=0.2126*p.r+0.7152*p.g+0.0722*p.b;
     if(lum<26)continue; /* shadow / tree cover, not the roof */
+    if(p.g>p.r+18&&p.g>p.b+12)continue; /* garden/tree green, not the roof */
     if(p.b>p.r+52&&p.b>p.g+30&&lum<95)continue; /* water */
     rs.push(p.r);gs.push(p.g);bs.push(p.b);
     if(p.level>level)level=p.level;
@@ -2116,6 +2149,9 @@ function applyBuildingColors(entry,bounds,level){
     if(!s||s.level<=it.sampleLevel)return;
     it.sampleLevel=s.level;
     var roof=srgbColor(s.r,s.g,s.b);
+    /* mute toward grey so roofs stay roof-coloured, not foliage */
+    var roofLum=0.2126*roof.r+0.7152*roof.g+0.0722*roof.b;
+    roof.lerp(new THREE.Color(roofLum,roofLum,roofLum),0.28);
     /* roof texture base is near-white; compensate its average so the
        rendered roof lands on the photographed colour */
     var roofOut=roof.clone().multiplyScalar(1.42);
@@ -2161,7 +2197,7 @@ function buildBuildings(rec,layers){
     var r=rank(a.code)-rank(b.code);
     return r!==0?r:b.area-a.area;
   });
-  if(items.length>1500)items=items.slice(0,1500);
+  if(items.length>2400)items=items.slice(0,2400);
   var wallArr=newArrays(true),roofArr=newArrays(true);
   items.forEach(function(it){
     var base=Infinity;
@@ -2171,13 +2207,29 @@ function buildBuildings(rec,layers){
     });
     if(!isFinite(base))base=0;
     base=Math.max(base,-1)-1.2;
+    /* ground level at the footprint centre: the roof sits one
+       building-height above this, while the walls start sunk
+       below the lowest corner so slopes never expose a gap */
+    var groundY=sampleDEMWorld(it.cx,it.cz);
+    if(isNaN(groundY))groundY=base+1.2;
+    groundY=Math.max(groundY,base+0.4);
     var hs=hash01(it.cx,it.cz),height;
     if(it.code===3103)height=42+hs*68+Math.min(50,Math.sqrt(it.area)*0.55);
     else if(it.code===3102)height=13+hs*20+Math.min(24,Math.sqrt(it.area)*0.3);
     else if(it.code===3111||it.code===3112)height=4+hs*2.5;
     else height=5.5+hs*5+(it.area>260?4:0);
     height=Math.min(height,190);
-    var top=base+height;
+    /* kept so a PLATEAU measured height arriving later can
+       re-extrude this footprint in place (see applyPlateauHeights) */
+    it.base=base;it.groundY=groundY;it.height=height;it.plateau=false;
+    it.bbox={x0:Infinity,z0:Infinity,x1:-Infinity,z1:-Infinity};
+    it.ring.forEach(function(p){
+      if(p[0]<it.bbox.x0)it.bbox.x0=p[0];
+      if(p[0]>it.bbox.x1)it.bbox.x1=p[0];
+      if(p[1]<it.bbox.z0)it.bbox.z0=p[1];
+      if(p[1]>it.bbox.z1)it.bbox.z1=p[1];
+    });
+    var top=groundY+height;
     var tint=it.code===3103?BLD_GLASS:BLD_TINTS[Math.floor(hs*BLD_TINTS.length)%BLD_TINTS.length];
     var roofC=ROOF_COLORS[Math.floor(hash01(it.cz,it.cx)*ROOF_COLORS.length)%ROOF_COLORS.length];
     /* remember vertex ranges + photo sample points so the roof and
@@ -2195,7 +2247,7 @@ function buildBuildings(rec,layers){
       var baseIdx=wallArr.pos.length/3;
       wallArr.pos.push(a[0],base,a[1], b[0],base,b[1], b[0],top,b[1], a[0],top,a[1]);
       for(var k=0;k<4;k++)wallArr.col.push(tint.r,tint.g,tint.b);
-      wallArr.uv.push(dist/18,0,(dist+edgeLen)/18,0,(dist+edgeLen)/18,height/24,dist/18,height/24);
+      wallArr.uv.push(dist/18,0,(dist+edgeLen)/18,0,(dist+edgeLen)/18,(top-base)/24,dist/18,(top-base)/24);
       wallArr.idx.push(baseIdx,baseIdx+2,baseIdx+1,baseIdx,baseIdx+3,baseIdx+2);
       dist+=edgeLen;
     }
@@ -2216,10 +2268,250 @@ function buildBuildings(rec,layers){
   }
   if(items.length){
     rec.recolor={wallGeo:wallMesh?wallMesh.geometry:null,
-                 roofGeo:roofMesh?roofMesh.geometry:null,items:items};
+                 roofGeo:roofMesh?roofMesh.geometry:null,items:items,
+                 bounds:tileBoundsWorld(16,rec.x,rec.y)};
     REAL.bldRecolor.push(rec.recolor);
     applyBuildingColors(rec.recolor,null,0);
+    applyPlateauHeights(rec.recolor);
   }
+}
+
+/* ---------- PLATEAU measured building heights ----------
+   The GSI vector tiles carry footprints but no heights, so the
+   extrusion above starts from an estimate. Where Project
+   PLATEAU (MLIT 3D city models) is published, the distribution
+   service's spatial-id attribute API returns each building's
+   measuredHeight / storeysAboveGround plus its LOD1 bounding
+   box, keyed by the same z16 tile grid as the GSI buildings.
+   Tiles stream in nearest-first around the dragon (the payload
+   is ~1.5MB of JSON per dense-city tile, so the radius is kept
+   tighter than the footprint streaming and concurrency low);
+   matched footprints are re-extruded in place. Buildings with
+   no PLATEAU counterpart keep the estimate. Results are cached
+   by absolute tile, so they survive place changes. */
+var PLATEAU={
+  api:"https://api.plateauview.mlit.go.jp/citygml/spatialid_attributes",
+  cache:new Map(),queue:[],inflight:0,radius:980,
+  matchedHere:0,toastShown:false,loadingNear:false
+};
+function plateauHeightOf(b){
+  var h=b["bldg:measuredHeight"];
+  if(typeof h==="number"&&h>0&&h<700)return clamp(h,1.8,650);
+  var st=b["bldg:storeysAboveGround"];
+  if(typeof st==="number"&&st>=1&&st<200)return clamp(st*3.3+0.4,2.4,650);
+  var bb=b._bbox;
+  if(bb&&bb.max&&bb.min){
+    var d=bb.max.alt-bb.min.alt;
+    if(d>0.8&&d<700)return clamp(d,1.8,650);
+  }
+  return null;
+}
+function parsePlateauBuildings(list){
+  var out=[];
+  (list||[]).forEach(function(b){
+    var bb=b&&b._bbox;
+    if(!bb||!bb.center||!bb.min||!bb.max)return;
+    var h=plateauHeightOf(b);
+    if(h===null)return;
+    out.push({lon:bb.center.lng,lat:bb.center.lat,h:h,
+      lon0:bb.min.lng,lat0:bb.min.lat,lon1:bb.max.lng,lat1:bb.max.lat});
+  });
+  return out;
+}
+function streamPlateau(focus,ll){
+  if(S.dataMode==="proc"||!window.fetch)return;
+  var f=lonLatTileFrac(ll[0],ll[1],16);
+  var tileSize=40075016*Math.cos(ll[1]*Math.PI/180)/65536;
+  var range=Math.ceil(PLATEAU.radius/tileSize)+1,now=performance.now();
+  var wanted=new Set();
+  for(var dy=-range;dy<=range;dy++)for(var dx=-range;dx<=range;dx++){
+    var tx=Math.floor(f[0])+dx,ty=Math.floor(f[1])+dy;
+    var center=tileCenterWorld(16,tx,ty);
+    var dist=Math.hypot(center[0]-focus.x,center[1]-focus.z);
+    if(dist>PLATEAU.radius+tileSize*0.35)continue;
+    var key=tx+"/"+ty;
+    wanted.add(key);
+    var rec=PLATEAU.cache.get(key);
+    if(!rec){
+      rec={key:key,x:tx,y:ty,state:"queued",dist:dist,retries:0,errorAt:0,buildings:null};
+      PLATEAU.cache.set(key,rec);
+    }else{
+      rec.dist=dist;
+      if(rec.state==="error"&&now-rec.errorAt>30000&&rec.retries<2)rec.state="queued";
+    }
+  }
+  PLATEAU.queue=Array.from(PLATEAU.cache.values())
+    .filter(function(r){return r.state==="queued"&&wanted.has(r.key);})
+    .sort(function(a,b){return a.dist-b.dist;});
+  PLATEAU.loadingNear=PLATEAU.queue.length>0||
+    Array.from(PLATEAU.cache.values()).some(function(r){
+      return r.state==="loading"&&wanted.has(r.key);});
+  trimPlateauCache(wanted);
+  processPlateauQueue();
+}
+function trimPlateauCache(wanted){
+  if(PLATEAU.cache.size<=72)return;
+  var keys=Array.from(PLATEAU.cache.keys());
+  for(var i=0;i<keys.length&&PLATEAU.cache.size>72;i++){
+    var rec=PLATEAU.cache.get(keys[i]);
+    if(rec&&rec.state!=="loading"&&!wanted.has(keys[i]))PLATEAU.cache.delete(keys[i]);
+  }
+}
+function processPlateauQueue(){
+  if(S.dataMode==="proc"){PLATEAU.queue=[];return;}
+  while(PLATEAU.inflight<2&&PLATEAU.queue.length){
+    var rec=PLATEAU.queue.shift();
+    if(rec.state!=="queued")continue;
+    rec.state="loading";PLATEAU.inflight++;
+    (function(rec){
+      var ctl=window.AbortController?new AbortController():null;
+      var timer=ctl?setTimeout(function(){ctl.abort();},30000):null;
+      var url=PLATEAU.api+"?sid=16/0/"+rec.x+"/"+rec.y+
+        "&type=bldg&skip_code_list_fetch=true";
+      fetch(url,ctl?{signal:ctl.signal}:undefined).then(function(r){
+        if(timer)clearTimeout(timer);
+        if(r.status===404)return null; /* no PLATEAU coverage here */
+        if(!r.ok)throw new Error("HTTP "+r.status);
+        return r.json();
+      }).then(function(list){
+        PLATEAU.inflight--;
+        rec.buildings=parsePlateauBuildings(list);
+        rec.state=rec.buildings.length?"done":"empty";
+        if(rec.buildings.length)applyPlateauTile(rec);
+        updateDataStatus();
+        processPlateauQueue();
+      }).catch(function(e){
+        if(timer)clearTimeout(timer);
+        PLATEAU.inflight--;
+        rec.state="error";rec.errorAt=performance.now();rec.retries++;
+        if(window.console)console.warn("PLATEAU fetch failed",rec.key,e&&e.message||e);
+        updateDataStatus();
+        processPlateauQueue();
+      });
+    })(rec);
+  }
+}
+function plateauCandidatesFor(bounds){
+  /* cached PLATEAU buildings (world coords) from tiles overlapping
+     the given world bounds, expanded for border-straddling roofs */
+  var pad=70,out=[];
+  var ll0=worldToLonLat(bounds.x0-pad,bounds.z0-pad);
+  var ll1=worldToLonLat(bounds.x1+pad,bounds.z1+pad);
+  var f0=lonLatTileFrac(ll0[0],ll0[1],16),f1=lonLatTileFrac(ll1[0],ll1[1],16);
+  for(var ty=Math.floor(f0[1]);ty<=Math.floor(f1[1]);ty++)
+  for(var tx=Math.floor(f0[0]);tx<=Math.floor(f1[0]);tx++){
+    var rec=PLATEAU.cache.get(tx+"/"+ty);
+    if(!rec||rec.state!=="done"||!rec.buildings)continue;
+    rec.buildings.forEach(function(p){
+      var c=lonLatToWorld(p.lon,p.lat);
+      var a=lonLatToWorld(p.lon0,p.lat1),b=lonLatToWorld(p.lon1,p.lat0);
+      out.push({cx:c[0],cz:c[1],h:p.h,
+        x0:Math.min(a[0],b[0]),z0:Math.min(a[1],b[1]),
+        x1:Math.max(a[0],b[0]),z1:Math.max(a[1],b[1])});
+    });
+  }
+  return out;
+}
+function pointInRing(px,pz,ring){
+  var inside=false;
+  for(var i=0,j=ring.length-1;i<ring.length;j=i++){
+    var xi=ring[i][0],zi=ring[i][1],xj=ring[j][0],zj=ring[j][1];
+    if((zi>pz)!==(zj>pz)&&px<(xj-xi)*(pz-zi)/(zj-zi)+xi)inside=!inside;
+  }
+  return inside;
+}
+function matchPlateauHeight(it,cands,grid){
+  var reach=Math.max(60,Math.sqrt(it.area)*1.2);
+  var gx0=Math.floor((it.cx-reach)/50),gx1=Math.floor((it.cx+reach)/50);
+  var gz0=Math.floor((it.cz-reach)/50),gz1=Math.floor((it.cz+reach)/50);
+  var best=null,bestScore=Infinity;
+  for(var gx=gx0;gx<=gx1;gx++)for(var gz=gz0;gz<=gz1;gz++){
+    var cell=grid.get(gx+"/"+gz);
+    if(!cell)continue;
+    for(var ci=0;ci<cell.length;ci++){
+      var p=cands[cell[ci]];
+      var d=Math.hypot(p.cx-it.cx,p.cz-it.cz);
+      if(d>reach+40)continue;
+      var ox=Math.max(0,Math.min(it.bbox.x1,p.x1)-Math.max(it.bbox.x0,p.x0));
+      var oz=Math.max(0,Math.min(it.bbox.z1,p.z1)-Math.max(it.bbox.z0,p.z0));
+      var pArea=Math.max(1,(p.x1-p.x0)*(p.z1-p.z0));
+      var ratio=(ox*oz)/Math.min(it.area,pArea);
+      var score;
+      if(pointInRing(p.cx,p.cz,it.ring))score=d-30;
+      else if(p.x0<=it.cx&&it.cx<=p.x1&&p.z0<=it.cz&&it.cz<=p.z1&&ratio>0.2)score=d-15;
+      else if(ratio>0.45)score=d;
+      else if(d<=Math.max(10,0.75*Math.sqrt(it.area)))score=d+10;
+      else continue;
+      if(score<bestScore){bestScore=score;best=p;}
+    }
+  }
+  return best?best.h:null;
+}
+function applyPlateauHeights(entry){
+  if(!entry||!entry.bounds)return 0;
+  var pending=entry.items.filter(function(it){return !it.plateau;});
+  if(!pending.length)return 0;
+  var cands=plateauCandidatesFor(entry.bounds);
+  if(!cands.length)return 0;
+  var grid=new Map();
+  cands.forEach(function(p,i){
+    var key=Math.floor(p.cx/50)+"/"+Math.floor(p.cz/50);
+    var cell=grid.get(key);
+    if(!cell){cell=[];grid.set(key,cell);}
+    cell.push(i);
+  });
+  var wallPos=entry.wallGeo?entry.wallGeo.attributes.position:null;
+  var wallUv=entry.wallGeo?entry.wallGeo.attributes.uv:null;
+  var roofPos=entry.roofGeo?entry.roofGeo.attributes.position:null;
+  var changed=0;
+  pending.forEach(function(it){
+    var h=matchPlateauHeight(it,cands,grid);
+    if(h===null)return;
+    it.plateau=true;
+    if(Math.abs(h-it.height)<0.05){changed++;return;}
+    it.height=h;
+    var top=it.groundY+h;
+    if(wallPos){
+      var arr=wallPos.array;
+      for(var v=it.wallStart;v<it.wallStart+it.wallCount;v++){
+        if((v-it.wallStart)%4>=2)arr[v*3+1]=top;
+      }
+      wallPos.needsUpdate=true;
+      entry.wallGeo.boundingSphere=null;
+    }
+    if(wallUv){
+      var uv=wallUv.array,vv=(top-it.base)/24;
+      for(var u=it.wallStart;u<it.wallStart+it.wallCount;u++){
+        if((u-it.wallStart)%4>=2)uv[u*2+1]=vv;
+      }
+      wallUv.needsUpdate=true;
+    }
+    if(roofPos){
+      var rarr=roofPos.array;
+      for(var r=it.roofStart;r<it.roofStart+it.roofCount;r++)rarr[r*3+1]=top;
+      roofPos.needsUpdate=true;
+      entry.roofGeo.boundingSphere=null;
+    }
+    changed++;
+  });
+  if(changed){
+    PLATEAU.matchedHere+=changed;
+    if(!PLATEAU.toastShown&&PLATEAU.matchedHere>=20&&S.mode!=="title"){
+      PLATEAU.toastShown=true;
+      toast("建物の高さをPLATEAU実測に合わせた");
+    }
+    updateDataStatus();
+  }
+  return changed;
+}
+function applyPlateauTile(rec){
+  var b=tileBoundsWorld(16,rec.x,rec.y),pad=90;
+  REAL.bldRecolor.forEach(function(entry){
+    var eb=entry.bounds;
+    if(!eb)return;
+    if(eb.x1<b.x0-pad||eb.x0>b.x1+pad||eb.z1<b.z0-pad||eb.z0>b.z1+pad)return;
+    applyPlateauHeights(entry);
+  });
 }
 
 /* ---------- streaming ---------- */
@@ -2281,6 +2573,7 @@ function streamUpdate(force){
     });
   upgradePhotos();
   updatePatches(focus);
+  streamPlateau(focus,ll);
   updateDataStatus();
   processQueue();
 }
@@ -2435,6 +2728,9 @@ function resetReal(place){
   REAL.pendingSince=performance.now();
   REAL.group.visible=false;
   S.dataMode="pending";
+  /* PLATEAU cache is keyed by absolute tile and survives the move;
+     only the per-place match tally / toast reset */
+  PLATEAU.matchedHere=0;PLATEAU.toastShown=false;PLATEAU.queue=[];
   updateDataStatus();
 }
 function nearestRoad(x,z){
@@ -2455,8 +2751,14 @@ function updateDataStatus(){
     titleText="実データ読み込み中…（国土地理院タイル）";
     hudText="実データ読み込み中…";
   }else if(S.dataMode==="real"){
-    titleText="地形・建物・道路・写真：国土地理院タイル";
-    hudText=active>0?"国土地理院タイル（読み込み中）":"国土地理院タイル（実データ）";
+    if(PLATEAU.matchedHere>0){
+      titleText="地形・建物・道路・写真：国土地理院タイル／建物の高さ：PLATEAU実測";
+      hudText=PLATEAU.loadingNear?"国土地理院タイル・高さPLATEAU実測（取得中）"
+        :"国土地理院タイル・高さPLATEAU実測";
+    }else{
+      titleText="地形・建物・道路・写真：国土地理院タイル";
+      hudText=active>0?"国土地理院タイル（読み込み中）":"国土地理院タイル（実データ）";
+    }
   }else{
     titleText="生成地形で表示中（実データを取得できませんでした）";
     hudText="生成地形";
@@ -2531,7 +2833,7 @@ function drawRealMinimap(){
       var ll=tileLonLat(14,rec.x+(ix+0.5)/N,rec.y+(iy+0.5)/N);
       var w=lonLatToWorld(ll[0],ll[1]);
       var q=pt(w[0],w[1]);
-      g.fillStyle=night?(h>300?"#3a4d43":"#274435"):(h>900?"#8a8d84":(h>250?"#4d7a48":"#6d9a52"));
+      g.fillStyle=night?(h>300?"#3a4d43":"#2c4038"):(h>900?"#8a8d84":(h>250?"#5d7a58":"#7d8a6d"));
       g.fillRect(q[0]-cellW/2,q[1]-cellW/2,cellW,cellW);
     }
   });
@@ -3467,9 +3769,9 @@ function setPlace(place,keepMode){
   }
   buildWorld(place);
   $("placeVert").textContent=place.name;
-  $("placePref").textContent=place.pref;
+  $("placePref").textContent=place.herePref||place.pref;
   $("tpName").textContent=place.name;
-  $("tpSub").textContent=place.pref+" ・ 北緯"+place.lat.toFixed(2)+"° 東経"+place.lon.toFixed(2)+"°";
+  $("tpSub").textContent=(place.subTitle||place.pref)+" ・ 北緯"+place.lat.toFixed(2)+"° 東経"+place.lon.toFixed(2)+"°";
   $("pauseSub").textContent=place.name+"の空";
   if(S.mode==="title"){
     S.pos.set(0,238,1050);S.speed=128;
@@ -3505,14 +3807,44 @@ var placeTab="rec";
 
 /* ================= address search =================
    Free-text municipality / address lookup for the place picker.
-   Address candidates come from the GSI address-search API
-   (titles are 都道府県＋市区町村＋町名); a 7-digit postal code
-   goes to HeartRails searchByPostal. Picking a candidate builds
-   a place at those coordinates, so setPlace/buildWorld reload
-   the real tiles around the new origin. */
+   Address candidates come from the GSI address-search API,
+   which resolves down to 丁目・番地・号 (titles are
+   都道府県＋市区町村＋町名＋一丁目２番３号); a 7-digit postal
+   code goes to HeartRails searchByPostal. Picking a candidate
+   builds a place at those coordinates, so setPlace/buildWorld
+   reload the real tiles around the new origin. */
 var GEO={seq:0,timer:null,ctl:null,query:"",status:"idle",results:[],cache:{},composing:false};
 function normalizeQuery(raw){
-  return (raw||"").replace(/[\s　]+/g,"").trim();
+  return (raw||"")
+    .replace(/[０-９]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0xFEE0);})
+    .replace(/[－―—–‐−]/g,"-")
+    .replace(/(\d)ー(?=\d)/g,"$1-")
+    .replace(/[\s　]+/g,"").trim();
+}
+var KANJI_NUM={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+function kanjiToNum(s){
+  if(!s)return null;
+  if(s==="十")return 10;
+  var m=s.match(/^(.)?十(.)?$/);
+  if(m)return (m[1]?KANJI_NUM[m[1]]:1)*10+(m[2]?KANJI_NUM[m[2]]:0);
+  return KANJI_NUM[s]||null;
+}
+function asciiDigits(s){
+  return (s||"").replace(/[０-９]/g,function(ch){
+    return String.fromCharCode(ch.charCodeAt(0)-0xFEE0);});
+}
+/* split a town string into 町名 + 丁目/番地/号 suffix, e.g.
+   高円寺南一丁目２番３号 -> {townBase:高円寺南, banchi:1丁目2番3号} */
+function splitBanchi(town){
+  var m=(town||"").match(/^(.*?)([一二三四五六七八九十]+丁目)?([０-９0-9]+番地?)?([０-９0-9]+号)?$/);
+  if(!m||(!m[2]&&!m[3]&&!m[4]))return{townBase:town||"",banchi:"",chome:""};
+  var chome=m[2]?kanjiToNum(m[2].slice(0,-2))+"丁目":"";
+  var ban=m[3]?asciiDigits(m[3]):"";
+  var go=m[4]?asciiDigits(m[4]):"";
+  return{townBase:m[1],banchi:chome+ban+go,chome:chome};
+}
+function queryHasBanchi(q){
+  return /\d+\s*-\s*\d+/.test(q)||/\d+番/.test(q)||/番地/.test(q);
 }
 function postalDigits(q){
   var d=q.replace(/^〒/,"").replace(/-/g,"");
@@ -3540,7 +3872,10 @@ function parseAddressTitle(title){
   var cityShort=city;
   var gun=city.match(/^.+?郡(.+[町村])$/);
   if(gun)cityShort=gun[1]; /* 足柄下郡箱根町 -> 箱根町 */
-  return{pref:pref,city:city,cityShort:cityShort,town:town,rest:rest,title:title};
+  var sp=splitBanchi(town);
+  return{pref:pref,city:city,cityShort:cityShort,town:town,
+    townBase:sp.townBase,banchi:sp.banchi,chome:sp.chome,
+    townDisp:sp.townBase+sp.banchi,rest:rest,title:title};
 }
 function scoreCandidate(c,q){
   var s=300;
@@ -3558,6 +3893,13 @@ function scoreCandidate(c,q){
   else if(c.city.indexOf(q)>=0)s=760;
   else if(c.title.indexOf(q)>=0)s=600;
   if(!c.town)s+=25;
+  /* a 番地・号 query wants the candidate resolved to that level,
+     not the town representative point */
+  if(queryHasBanchi(q)){
+    if(c.banchi&&/番/.test(c.banchi))s+=320;
+    else if(c.banchi)s+=140;
+    else s-=160;
+  }
   s-=c.title.length*1.5;
   var here=(S.mode!=="title"&&typeof currentLatLon==="function")
     ?currentLatLon():{lat:S.place.lat,lon:S.place.lon};
@@ -3598,7 +3940,8 @@ function gsiCandidates(q,signal){
       var parsed=parseAddressTitle(props.title);
       if(!parsed)return;
       parsed.lat=Number(coords[1]);parsed.lon=Number(coords[0]);
-      parsed.kind="住所";
+      parsed.kind=parsed.banchi&&/番/.test(parsed.banchi)?"番地まで"
+        :(parsed.chome?"丁目まで":"住所");
       out.push(parsed);
     });
     return out;
@@ -3610,7 +3953,10 @@ function postalCandidates(digits,signal){
     var locs=j&&j.response&&j.response.location||[];
     return locs.map(function(loc){
       var town=(loc.town||"").replace(/^大字/,"");
+      var sp=splitBanchi(town);
       return{pref:loc.prefecture,city:loc.city,cityShort:loc.city,town:town,
+        townBase:sp.townBase,banchi:sp.banchi,chome:sp.chome,
+        townDisp:sp.townBase+sp.banchi,
         rest:loc.city+town,title:loc.prefecture+loc.city+town,
         lat:Number(loc.y),lon:Number(loc.x),
         kind:"〒"+digits.slice(0,3)+"-"+digits.slice(3)};
@@ -3633,6 +3979,13 @@ function runAddressSearch(q){
     jobs=[postalCandidates(digits,signal)];
   }else{
     var queries=[q];
+    /* 番地・号: also try the spelled-out form (1-2-3 -> 1丁目2番3号),
+       which some municipalities resolve more precisely */
+    var bm=q.match(/^(.*?)(\d+)-(\d+)(?:-(\d+))?$/);
+    if(bm&&bm[1]){
+      queries.push(bm[1]+bm[2]+"丁目"+bm[3]+"番"+(bm[4]?bm[4]+"号":""));
+      if(bm[4])queries.push(bm[1]+bm[2]+"丁目"+bm[3]+"番地"+bm[4]);
+    }
     /* a bare name like 藤沢 / 箱根 usually means the municipality */
     if(q.length>=2&&q.length<=6&&!/[市区町村都道府県]$/.test(q)){
       queries.push(q+"市",q+"区",q+"町",q+"村");
@@ -3677,16 +4030,27 @@ function scheduleAddressSearch(){
   GEO.timer=setTimeout(function(){runAddressSearch(q);},380);
 }
 function addressPlace(c){
-  var full=c.cityShort+(c.town||"");
-  var name=full.length<=8?full:c.cityShort;
+  var townDisp=c.townDisp||c.town||"";
+  var full=c.cityShort+townDisp;
+  /* vertical HUD name: town + 丁目 when a 番地 was specified
+     (the full 番地・号 rides in the line beside it), else the
+     municipality + town as before */
+  var name;
+  if(c.banchi){
+    var withChome=(c.townBase||"")+(c.chome||"");
+    name=withChome&&withChome.length<=9?withChome:c.cityShort;
+  }else{
+    name=full.length<=8?full:c.cityShort;
+  }
   var place=P(name,c.pref,c.lat,c.lon,c.title,{
     coast:"none",
     urban:/[市区]$/.test(c.cityShort)?0.72:0.38,
     mountain:0.42,landmark:"none",snow:c.lat>=43
   });
   place.fullTitle=c.title;
-  place.hereName=c.cityShort;
-  place.herePref=c.pref+(c.town?" ・ "+c.town:"");
+  place.hereName=name;
+  place.herePref=c.pref+(townDisp?" ・ "+full:"");
+  if(c.banchi)place.subTitle=c.pref+full;
   return place;
 }
 function placeItemButton(name,pref,desc,isCurrent,onPick){
@@ -3713,7 +4077,7 @@ function renderPlaceList(){
     });
     return;
   }
-  /* address candidates (都道府県＋市区町村＋町名) */
+  /* address candidates (都道府県＋市区町村＋町名＋番地・号) */
   var head=document.createElement("div");
   head.className="placeHead";head.textContent="住所の候補";
   el.appendChild(head);
@@ -3737,7 +4101,7 @@ function renderPlaceList(){
   }else{
     GEO.results.forEach(function(c){
       el.appendChild(placeItemButton(
-        c.cityShort+(c.town||""),c.pref,c.kind,
+        c.cityShort+(c.townDisp||c.town||""),c.pref,c.kind,
         S.place.fullTitle===c.title,
         function(){pickPlace(addressPlace(c));}));
     });
